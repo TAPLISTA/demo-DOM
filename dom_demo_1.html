@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>DOM学習デモ</title>
+<style>
+  body {
+    font-family: "Hiragino Sans", "Meiryo", sans-serif;
+    max-width: 800px;
+    margin: 40px auto;
+    padding: 0 20px;
+    background: #fafafa;
+    color: #222;
+  }
+  h1 { border-bottom: 3px solid #4a6cf7; padding-bottom: 8px; }
+  section {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 24px;
+  }
+  h2 { margin-top: 0; font-size: 18px; color: #4a6cf7; }
+  button {
+    background: #4a6cf7;
+    color: #fff;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin: 4px 4px 4px 0;
+    font-size: 14px;
+  }
+  button:hover { background: #3854c9; }
+  #targetBox {
+    padding: 12px;
+    background: #eef1ff;
+    border: 2px dashed #4a6cf7;
+    border-radius: 6px;
+    margin-top: 10px;
+  }
+  ul#fruitList li {
+    padding: 4px 0;
+  }
+  #log {
+    font-size: 13px;
+    background: #111;
+    color: #0f0;
+    padding: 10px;
+    height: 120px;
+    overflow-y: auto;
+    border-radius: 6px;
+    font-family: monospace;
+  }
+  code {
+    background: #eee;
+    padding: 2px 5px;
+    border-radius: 4px;
+  }
+  ol.steps {
+    padding-left: 20px;
+  }
+  ol.steps li {
+    margin-bottom: 10px;
+    line-height: 1.6;
+  }
+  .tip {
+    background: #fff8e1;
+    border-left: 4px solid #ffb300;
+    padding: 10px 14px;
+    border-radius: 4px;
+    margin-top: 14px;
+    font-size: 14px;
+  }
+  .keycap {
+    display: inline-block;
+    background: #333;
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: monospace;
+    font-size: 13px;
+  }
+</style>
+</head>
+<body>
+
+<h1>DOM操作デモ</h1>
+<p>このページはDOM（HTMLをJavaScriptから操作できる木構造）を体感するための実験用ファイルです。各ボタンを押すと、ページの内容がリアルタイムで変化します。下の「操作ログ」で何が起きたかも確認できます。</p>
+
+<section>
+  <h2>1. 要素の中身を書き換える（textContent / innerHTML）</h2>
+  <div id="targetBox">最初のテキストです</div>
+  <button onclick="changeText()">テキストを変更</button>
+  <button onclick="changeColor()">背景色を変更</button>
+  <button onclick="resetBox()">リセット</button>
+</section>
+
+<section>
+  <h2>2. 要素を追加・削除する（appendChild / remove）</h2>
+  <ul id="fruitList">
+    <li>りんご</li>
+    <li>バナナ</li>
+  </ul>
+  <button onclick="addFruit()">果物を追加</button>
+  <button onclick="removeLastFruit()">最後の果物を削除</button>
+</section>
+
+<section>
+  <h2>3. クリック数をカウントする（イベントとDOM更新の連動）</h2>
+  <p>このボタンを押した回数: <strong id="counter">0</strong> 回</p>
+  <button onclick="incrementCounter()">クリックしてカウント</button>
+</section>
+
+<section>
+  <h2>操作ログ</h2>
+  <div id="log">準備完了。上のボタンを押してみてください。</div>
+</section>
+
+<section>
+  <h2>4. このページのDOM構造を実際に見てみる</h2>
+  <p>ブラウザの「開発者ツール」を使うと、いま説明してきたDOMの木構造を実際に目で確認できます。特別なソフトは不要で、Chrome・Edge・Firefoxなど普通のブラウザにすでに付いています。</p>
+
+  <h3 style="margin-bottom:6px;">手順（Chromeの場合）</h3>
+  <ol class="steps">
+    <li><strong>このHTMLファイルをブラウザで開く</strong><br>ダブルクリックするか、ブラウザにドラッグ&ドロップして開きます。</li>
+    <li><strong>開発者ツールを開く</strong><br>キーボードで <span class="keycap">F12</span> を押すか、ページ上で右クリックして「検証」（Inspect）を選びます。画面の右側か下側にパネルが表示されます。</li>
+    <li><strong>「Elements」タブを選ぶ</strong><br>開発者ツール上部のタブから「Elements」（日本語版は「要素」）をクリックします。ここに表示されているのがDOMツリーそのものです。</li>
+    <li><strong>構造を確認する</strong><br><code>&lt;html&gt;</code>の中に<code>&lt;head&gt;</code>と<code>&lt;body&gt;</code>があり、その中に<code>&lt;section&gt;</code>や<code>&lt;button&gt;</code>、<code>&lt;div&gt;</code>が入れ子になって並んでいます。左側の三角マーク（▶）をクリックすると子要素を展開できます。</li>
+    <li><strong>要素をクリックしてページ上の場所を確認する</strong><br>パネル内のタグをクリックすると、ページ上でその要素が青くハイライトされます。逆にページ上の要素を右クリックして「検証」を選ぶと、対応するタグまでジャンプします。</li>
+  </ol>
+
+  <h3 style="margin-bottom:6px;">DOMが「動いている」ことを確認する</h3>
+  <p>Elementsパネルを開いたまま、このページ上部のボタンを試してみてください。</p>
+  <ol class="steps">
+    <li>「果物を追加」ボタンを押す → Elementsパネル内の<code>&lt;ul id="fruitList"&gt;</code>に新しい<code>&lt;li&gt;</code>がリアルタイムで増えるのが見えます。</li>
+    <li>「テキストを変更」ボタンを押す → <code>&lt;div id="targetBox"&gt;</code>の中身がパネル上でも書き換わります。</li>
+  </ol>
+  <p>これは、HTMLファイル自体は変化していないのに、ブラウザの中で保持されているDOM（メモリ上の木構造）だけが書き換わっていることを示しています。</p>
+
+  <div class="tip">
+    <strong>補足：要素を直接編集してみる</strong><br>
+    Elementsパネル内のタグをダブルクリックすると、その場でテキストや属性を書き換えることもできます。試してみると表示もすぐに変わりますが、これは一時的な変更で、ファイルを保存しても反映されません。あくまでDOMを観察・実験するための機能です。<br><br>
+    Firefoxの場合も同様に <span class="keycap">F12</span> →「インスペクター」タブで同じことができます。
+  </div>
+</section>
+
+<script>
+  // ログ表示用の補助関数
+  function log(message) {
+    const logBox = document.getElementById('log');
+    const time = new Date().toLocaleTimeString();
+    logBox.innerHTML += `<br>[${time}] ${message}`;
+    logBox.scrollTop = logBox.scrollHeight;
+  }
+
+  // --- セクション1: テキストと色の変更 ---
+  function changeText() {
+    const box = document.getElementById('targetBox');
+    box.textContent = 'テキストが書き換わりました！(' + new Date().toLocaleTimeString() + ')';
+    log('targetBoxのtextContentを変更しました');
+  }
+
+  function changeColor() {
+    const box = document.getElementById('targetBox');
+    const colors = ['#ffe0e0', '#e0ffe0', '#e0e0ff', '#fff5cc'];
+    const randomColor = colors[Math.floor(Math.random() * colors.length)];
+    box.style.backgroundColor = randomColor;
+    log('targetBoxの背景色を ' + randomColor + ' に変更しました');
+  }
+
+  function resetBox() {
+    const box = document.getElementById('targetBox');
+    box.textContent = '最初のテキストです';
+    box.style.backgroundColor = '#eef1ff';
+    log('targetBoxをリセットしました');
+  }
+
+  // --- セクション2: リストへの要素追加・削除 ---
+  const fruitNames = ['みかん', 'ぶどう', 'メロン', 'いちご', 'もも', 'すいか'];
+
+  function addFruit() {
+    const list = document.getElementById('fruitList');
+    const newItem = document.createElement('li');
+    const randomFruit = fruitNames[Math.floor(Math.random() * fruitNames.length)];
+    newItem.textContent = randomFruit;
+    list.appendChild(newItem);
+    log('「' + randomFruit + '」をリストに追加しました（appendChild）');
+  }
+
+  function removeLastFruit() {
+    const list = document.getElementById('fruitList');
+    if (list.lastElementChild) {
+      const removedText = list.lastElementChild.textContent;
+      list.removeChild(list.lastElementChild);
+      log('「' + removedText + '」をリストから削除しました（removeChild）');
+    } else {
+      log('リストが空のため削除できません');
+    }
+  }
+
+  // --- セクション3: カウンター ---
+  let count = 0;
+  function incrementCounter() {
+    count++;
+    document.getElementById('counter').textContent = count;
+    log('カウンターを ' + count + ' に更新しました');
+  }
+</script>
+
+</body>
+</html>
