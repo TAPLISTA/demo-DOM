@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Google Cloud Digital Leader 完全ガイド</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Inter:wght@400;600;700&display=swap');
+
+    :root {
+      --gcp-blue: #1A73E8;
+      --gcp-blue-dark: #0D47A1;
+      --gcp-blue-light: #E8F0FE;
+      --gcp-green: #34A853;
+      --gcp-yellow: #FBBC04;
+      --gcp-red: #EA4335;
+      --surface: #F8F9FA;
+      --card: #FFFFFF;
+      --text-primary: #202124;
+      --text-secondary: #5F6368;
+      --border: #DADCE0;
+      --accent-teal: #00ACC1;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      background: var(--surface);
+      color: var(--text-primary);
+      line-height: 1.7;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: linear-gradient(135deg, var(--gcp-blue-dark) 0%, var(--gcp-blue) 60%, var(--accent-teal) 100%);
+      color: #fff;
+      padding: 56px 24px 48px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.35);
+      border-radius: 20px;
+      padding: 4px 16px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    header h1 {
+      font-family: 'Inter', sans-serif;
+      font-size: clamp(26px, 5vw, 42px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin-bottom: 12px;
+    }
+    header p {
+      font-size: 16px;
+      opacity: 0.85;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    /* ── LAYOUT ── */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 20px 60px;
+    }
+
+    /* ── QUICK STATS ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin: -28px auto 36px;
+      max-width: 860px;
+      padding: 0 20px;
+      position: relative;
+      z-index: 10;
+    }
+    .stat-card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 18px 16px;
+      text-align: center;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.10);
+      border-top: 3px solid var(--gcp-blue);
+    }
+    .stat-card:nth-child(2) { border-top-color: var(--gcp-green); }
+    .stat-card:nth-child(3) { border-top-color: var(--gcp-yellow); }
+    .stat-card:nth-child(4) { border-top-color: var(--gcp-red); }
+    .stat-card:nth-child(5) { border-top-color: var(--accent-teal); }
+    .stat-value {
+      font-family: 'Inter', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    /* ── SECTION TITLE ── */
+    .section {
+      margin-bottom: 36px;
+    }
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--border);
+    }
+    .section-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--gcp-blue);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 24px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    /* ── EXAM METHOD TABS ── */
+    .method-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .method-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .method-card h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .method-card .tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+    .tag-online { background: #E8F5E9; color: #2E7D32; }
+    .tag-center { background: #E3F2FD; color: #1565C0; }
+    .method-card ul {
+      list-style: none;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+    .method-card li {
+      padding: 4px 0;
+      padding-left: 16px;
+      position: relative;
+    }
+    .method-card li::before {
+      content: '›';
+      position: absolute;
+      left: 0;
+      color: var(--gcp-blue);
+      font-weight: bold;
+    }
+
+    /* ── STEP PROCESS ── */
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .step {
+      display: flex;
+      gap: 16px;
+      position: relative;
+    }
+    .step:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      left: 20px;
+      top: 44px;
+      bottom: -12px;
+      width: 2px;
+      background: var(--border);
+    }
+    .step-num {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--gcp-blue);
+      color: white;
+      font-weight: 700;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-family: 'Inter', sans-serif;
+    }
+    .step-body {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      flex: 1;
+      margin-bottom: 12px;
+    }
+    .step-body h4 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+    .step-body p { font-size: 13px; color: var(--text-secondary); }
+
+    /* ── SECTION BARS ── */
+    .section-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .section-bar-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .section-bar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .section-bar-name { font-size: 13.5px; font-weight: 600; }
+    .section-bar-pct {
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gcp-blue);
+    }
+    .bar-track {
+      height: 8px;
+      background: var(--gcp-blue-light);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      background: linear-gradient(90deg, var(--gcp-blue), var(--accent-teal));
+      transition: width 0.4s ease;
+    }
+    .section-bar-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 6px;
+    }
+
+    /* ── STUDY RESOURCES ── */
+    .resource-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .resource-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .resource-card h4 {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .resource-card p { font-size: 13px; color: var(--text-secondary); }
+    .resource-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--gcp-blue);
+      text-decoration: none;
+      font-weight: 600;
+      border: 1px solid var(--gcp-blue);
+      border-radius: 6px;
+      padding: 3px 9px;
+      transition: background 0.15s;
+    }
+    .resource-link:hover { background: var(--gcp-blue-light); }
+    .free-tag {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: #E8F5E9;
+      color: #2E7D32;
+      font-weight: 700;
+    }
+    .paid-tag {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: #FFF8E1;
+      color: #F57F17;
+      font-weight: 700;
+    }
+
+    /* ── TIPS ── */
+    .tips-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .tip {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .tip-icon {
+      font-size: 20px;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+    .tip-text { font-size: 13.5px; }
+    .tip-text strong { display: block; font-size: 14px; margin-bottom: 2px; }
+
+    /* ── INFO BOX ── */
+    .info-box {
+      background: var(--gcp-blue-light);
+      border-left: 4px solid var(--gcp-blue);
+      border-radius: 0 10px 10px 0;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      font-size: 13.5px;
+    }
+    .warn-box {
+      background: #FFF8E1;
+      border-left: 4px solid var(--gcp-yellow);
+      border-radius: 0 10px 10px 0;
+      padding: 14px 16px;
+      font-size: 13px;
+    }
+
+    /* ── TABLE ── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th {
+      background: var(--gcp-blue);
+      color: white;
+      padding: 10px 14px;
+      text-align: left;
+      font-weight: 600;
+    }
+    th:first-child { border-radius: 8px 0 0 0; }
+    th:last-child { border-radius: 0 8px 0 0; }
+    td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    tr:nth-child(even) td { background: #F8F9FA; }
+    tr:last-child td { border-bottom: none; }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 24px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      border-top: 1px solid var(--border);
+      background: var(--card);
+    }
+
+    @media (max-width: 600px) {
+      .method-grid, .resource-grid { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: repeat(3, 1fr); }
+      header { padding: 40px 16px 40px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="badge">Google Cloud 認定資格ガイド</div>
+  <h1>Cloud Digital Leader<br>完全攻略ガイド</h1>
+  <p>受験方法から試験対策まで — 合格に必要な情報をすべてまとめました</p>
+</header>
+
+<!-- QUICK STATS -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-value">90分</div>
+    <div class="stat-label">試験時間</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">50〜60問</div>
+    <div class="stat-label">出題数</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">$99</div>
+    <div class="stat-label">受験料（税別）</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">3年</div>
+    <div class="stat-label">資格有効期間</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">日本語</div>
+    <div class="stat-label">受験可能言語</div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- 1. 概要 -->
+  <div class="section">
+    <div class="section-title">
+      <div class="section-icon">📋</div>
+      Cloud Digital Leader とは
+    </div>
+    <div class="info-box">
+      Google Cloud 認定資格の中で<strong>最も入門レベル</strong>の資格です。クラウドコンピューティングの基礎知識と、Google Cloud の製品・サービスで組織の目標を達成する方法を証明します。<strong>実務経験・前提資格は不要</strong>で、非エンジニアのビジネス職の方にも適しています。難易度はIPAの「ITパスポート試験」に近い水準です。
+    </div>
+    <div class="card">
+      <table>
+        <tr>
+          <th>項目</th>
+          <th>内容</th>
+        </tr>
+        <tr>
+          <td><strong>試験形式</strong></td>
+          <td>多肢選択式（単一選択・複数選択）</td>
+        </tr>
+        <tr>
+          <td><strong>受験言語</strong></td>
+          <td>日本語・英語・スペイン語・ポルトガル語・フランス語</td>
+        </tr>
+        <tr>
+          <td><strong>受験方法</strong></td>
+          <td>オンライン監視試験（自宅）またはテストセンター</td>
+        </tr>
+        <tr>
+          <td><strong>合格ライン</strong></td>
+          <td>非公開（目安：約6〜7割正解）</td>
+        </tr>
+        <tr>
+          <td><strong>有効期間</strong></td>
+          <td>3年間（期限90・60・30日前に通知あり）</td>
+        </tr>
+        <tr>
+          <td><strong>前提条件</strong></td>
+          <td>なし（実務経験・他資格不要）</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- 2. 受験方法 -->
+  <div class="section">
+    <div class="section-title">
+      <div class="section-icon">📝</div>
+      受験申し込み手順
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h4>Google Cloud の認定資格ページにアクセス</h4>
+          <p>cloud.google.com/learn/certification から「Cloud Digital Leader」を選択</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h4>Google アカウントでログイン</h4>
+          <p>既存の Google アカウントで登録。新規作成も可</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h4>試験の種類と受験方法を選択</h4>
+          <p>「オンライン監視試験」または「テストセンター（ピアソンVUE）」を選ぶ</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <h4>日時・会場を予約</h4>
+          <p>テストセンターは全国主要都市に設置。オンラインは24時間対応（選択した日時で受験）</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-body">
+          <h4>受験料を支払い（$99 税別）</h4>
+          <p>クレジットカード払い。会社経費の場合は領収書を保存。バウチャーコードがあれば入力</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">6</div>
+        <div class="step-body">
+          <h4>受験 → 結果はその場でわかる</h4>
+          <p>試験終了後、画面上で合否が表示される。認定証は後日メール＆ダッシュボードで確認</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 受験方式の比較 -->
+  <div class="section">
+    <div class="section-title">
+      <div class="section-icon">🖥️</div>
+      受験方式の比較
+    </div>
+    <div class="method-grid">
+      <div class="method-card">
+        <h3>🏠 オンライン監視試験 <span class="tag tag-online">自宅受験</span></h3>
+        <ul>
+          <li>自宅や職場などから受験可能</li>
+          <li>Webカメラ・マイクが必要</li>
+          <li>試験官が画面・音声で監視</li>
+          <li>日程の融通が利きやすい</li>
+          <li>周囲が静かで個室が必要</li>
+          <li>本人確認書類（パスポート等）が必要</li>
+          <li>デスク上を片付けておく必要あり</li>
+        </ul>
+      </div>
+      <div class="method-card">
+        <h3>🏢 テストセンター <span class="tag tag-center">会場受験</span></h3>
+        <ul>
+          <li>全国のピアソンVUE会場で受験</li>
+          <li>会場に設置された PC を使用</li>
+          <li>本人確認書類を持参する</li>
+          <li>荷物はロッカーに預ける</li>
+          <li>筆記用具などの持ち込み不可</li>
+          <li>環境が整っているので集中しやすい</li>
+          <li>初回受験者におすすめ</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 出題範囲 -->
+  <div class="section">
+    <div class="section-title">
+      <div class="section-icon">📊</div>
+      試験の出題範囲（6セクション）
+    </div>
+    <div class="section-bars">
+      <div class="section-bar-item">
+        <div class="section-bar-header">
+          <span class="section-bar-name">セクション 1：Google Cloud によるデジタルトランスフォーメーション</span>
+          <span class="section-bar-pct">約17%</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:17%"></div></div>
+        <div class="section-bar-sub">DX の概念、クラウドの役割、ビジネス価値、移行メリット</div>
+      </div>
+      <div class="section-bar-item">
+        <div class="section-bar-header">
+          <span class="section-bar-name">セクション 2：Google Cloud によるデータトランスフォーメーションの探求</span>
+          <span class="section-bar-pct">約16%</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:16%"></div></div>
+        <div class="section-bar-sub">DB・データウェアハウス・データレイクの違い、データ管理の基礎</div>
+      </div>
+      <div class="section-bar-item">
+        <div class="section-bar-header">
+          <span class="section-bar-name">セクション 3：Google Cloud の AI を活用したイノベーション</span>
+          <span class="section-bar-pct">約16%</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:16%"></div></div>
+        <div class="section-bar-sub">AI・ML の基本概念、Vertex AI、生成 AI、ビジネスへの応用</div>
+      </div>
+      <div class="section-bar-item">
+        <div class="section-bar-header">
+          <span class="section-bar-name">セクション 4：インフラストラクチャとアプリケーションのモダナイゼーション</span>
+          <span class="section-bar-pct">約17%</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:17%"></div></div>
+        <div class="section-bar-sub">コンピューティング・ストレージ・ネットワーク・コンテナ・サーバーレス</div>
+      </div>
+      <div class="section-bar-item">
+        <div class="section-bar-header">
+          <span class="section-bar-name">セクション 5：Google Cloud で実現する信頼とセキュリティ</span>
+          <span class="section-bar-pct">約17%</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:17%"></div></div>
+        <div class="section-bar-sub">IAM、共有責任モデル、暗号化、コンプライアンス、ゼロトラスト</div>
+      </div>
+      <div class="section-bar-item">
+        <div class="section-bar-header">
+          <span class="section-bar-name">セクション 6：Google Cloud 運用でのスケーリング</span>
+          <span class="section-bar-pct">約17%</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:17%"></div></div>
+        <div class="section-bar-sub">財務ガバナンス、SRE、運用ツール、コスト最適化、モニタリング</div>
+      </div>
+    </div>
+    <div class="warn-box" style="margin-top:14px">
+      ⚠️ 各セクションの割合はほぼ均等（約16〜17%）。特定セクションだけ対策するのではなく、<strong>全セクションを満遍なく</strong>学習することが重要です。深い技術知識より「何に使えるか」の理解が問われます。
+    </div>
+  </div>
+
+  <!-- 5. 学習リソース -->
+  <div class="section">
+    <div class="section-title">
+      <div class="section-icon">📚</div>
+      おすすめ学習リソース
+    </div>
+    <div class="resource-grid">
+      <div class="resource-card">
+        <h4>📄 公式試験ガイド <span class="free-tag">無料</span></h4>
+        <p>Google が公開する出題範囲の一覧（日本語PDF）。最初に必ず確認し、学習の地図として使う。</p>
+        <a class="resource-link" href="https://cloud.google.com/certification/guides/cloud-digital-leader?hl=ja" target="_blank">🔗 公式試験ガイド（Web版）</a>
+        <a class="resource-link" href="https://services.google.com/fh/files/misc/cloud_digital_leader_exam_guide_japanese.pdf?hl=ja" target="_blank">🔗 試験ガイド PDF（日本語）</a>
+      </div>
+      <div class="resource-card">
+        <h4>🧪 公式模擬試験 <span class="free-tag">無料</span></h4>
+        <p>Google が提供する20問のサンプル問題。本番の出題形式・傾向を把握するのに最適。まず実力確認に使おう。</p>
+        <a class="resource-link" href="https://cloud.google.com/learn/certification/cloud-digital-leader?hl=ja" target="_blank">🔗 公式認定資格ページ（模擬試験リンクあり）</a>
+      </div>
+      <div class="resource-card">
+        <h4>🎓 Google Cloud Skills Boost <span class="free-tag">一部無料</span></h4>
+        <p>公式ラーニングパス「Cloud Digital Leader」コース。ハンズオンラボで実際の操作を体験できる。</p>
+        <a class="resource-link" href="https://www.cloudskillsboost.google/paths/9" target="_blank">🔗 Cloud Digital Leader 学習パス</a>
+      </div>
+      <div class="resource-card">
+        <h4>📹 Udemy 模擬試験問題集 <span class="paid-tag">有料</span></h4>
+        <p>本番より難易度高めの模擬試験6回分（320問）。繰り返し解いて弱点を潰すのに有効。セール時は約2,000円。</p>
+        <a class="resource-link" href="https://www.udemy.com/course/google-cloud-digital-leader6320/" target="_blank">🔗 Udemy 模擬試験（320問）</a>
+        <a class="resource-link" href="https://www.udemy.com/course/google-cloud-digital-leader-a/" target="_blank">🔗 Udemy 対策問題集（別教材）</a>
+      </div>
+      <div class="resource-card">
+        <h4>📖 図解即戦力 Google Cloud <span class="paid-tag">有料</span></h4>
+        <p>「Google Cloudのしくみと技術がこれ1冊でしっかりわかる教科書」。基礎固めに最適な参考書。</p>
+        <a class="resource-link" href="https://www.amazon.co.jp/dp/4297124815" target="_blank">🔗 Amazon で確認する</a>
+      </div>
+      <div class="resource-card">
+        <h4>📘 リックテレコム 公式教材 <span class="paid-tag">有料</span></h4>
+        <p>「合格対策 Cloud Digital Leader テキスト＆演習問題」（G-gen著）。2024年3月更新版対応。定価2,640円。</p>
+        <a class="resource-link" href="https://www.ric.co.jp/book/qualification3/detail/2767" target="_blank">🔗 リックテレコム 書籍ページ</a>
+      </div>
+    </div>
+    <div class="info-box" style="margin-top:14px">
+      💡 <strong>Coursera でも学べます（無料トライアルあり）：</strong>
+      Google Cloud 公式の Professional Certificate コースが Coursera で提供されています。
+      <a href="https://www.coursera.org/professional-certificates/google-cloud-digital-leader-training" target="_blank" style="color:var(--gcp-blue);font-weight:600;">→ Coursera: Google Cloud Digital Leader Training</a>
+    </div>
+  </div>
+
+  <!-- 6. 学習ステップ -->
+  <div class="section">
+    <div class="section-title">
+      <div class="section-icon">🗺️</div>
+      推奨学習ステップ
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">①</div>
+        <div class="step-body">
+          <h4>公式試験ガイドで出題範囲を把握する</h4>
+          <p>どのサービス・用語が登場するか確認。知らない用語をリストアップしておく。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">②</div>
+        <div class="step-body">
+          <h4>参考書・学習コースで基礎知識を身につける</h4>
+          <p>IT基礎（仮想化・ネットワーク等）と Google Cloud の主要サービスを浅く広く学ぶ。各サービスは「何のために使うか」を押さえる。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">③</div>
+        <div class="step-body">
+          <h4>公式模擬試験を受けて現状を確認</h4>
+          <p>正答率と苦手セクションを把握。間違えた問題の解説を丁寧に読む。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">④</div>
+        <div class="step-body">
+          <h4>Udemy などの模擬問題集で反復演習</h4>
+          <p>本番より難しい問題集を繰り返し解き、弱点を消す。模擬試験で9割取れれば合格圏内。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">⑤</div>
+        <div class="step-body">
+          <h4>受験申し込み → 本番試験</h4>
+          <p>学習ペースが整ったら試験日を予約。目安の勉強時間はIT経験者で20〜40時間、未経験者で40〜80時間程度。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. 合格のポイント -->
+  <div class="section">
+    <div class="section-title">
+      <div class="section-icon">💡</div>
+      合格のための重要ポイント
+    </div>
+    <div class="tips-list">
+      <div class="tip">
+        <div class="tip-icon">🔭</div>
+        <div class="tip-text">
+          <strong>「深さ」より「広さ」を優先する</strong>
+          各サービスの詳細な設定方法は問われない。「どんな課題を解決するサービスか」を一言で説明できる理解度で十分。
+        </div>
+      </div>
+      <div class="tip">
+        <div class="tip-icon">🧠</div>
+        <div class="tip-text">
+          <strong>Google の思想・考え方を理解する</strong>
+          問題文には「Google Cloud ではこう解決する」という文脈がある。模擬試験を多く解いて「Google が何を重視しているか」をつかむ。
+        </div>
+      </div>
+      <div class="tip">
+        <div class="tip-icon">🔄</div>
+        <div class="tip-text">
+          <strong>短時間・高頻度の反復学習が効果的</strong>
+          新しい用語が多い。長時間一気に勉強するより、1日15〜30分を毎日続ける方が定着しやすい。
+        </div>
+      </div>
+      <div class="tip">
+        <div class="tip-icon">✅</div>
+        <div class="tip-text">
+          <strong>模擬試験の解説を丁寧に読む</strong>
+          正解・不正解どちらの問題も解説を確認。「なぜその選択肢が正しいか」を理解することで応用力がつく。
+        </div>
+      </div>
+      <div class="tip">
+        <div class="tip-icon">🆓</div>
+        <div class="tip-text">
+          <strong>Google Cloud の無料枠でハンズオン体験</strong>
+          無料クレジットを活用して実際にサービスを触ってみると、概念の理解が大幅に深まる。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. よくある注意点 -->
+  <div class="section">
+    <div class="section-title">
+      <div class="section-icon">⚠️</div>
+      受験時の注意事項
+    </div>
+    <div class="card">
+      <table>
+        <tr>
+          <th>項目</th>
+          <th>注意点</th>
+        </tr>
+        <tr>
+          <td><strong>身分証明書</strong></td>
+          <td>パスポートや運転免許証など顔写真付きの公的書類が必須。テストセンター・オンラインともに必要</td>
+        </tr>
+        <tr>
+          <td><strong>再受験</strong></td>
+          <td>不合格の場合、14日間のクールダウン期間が必要。同一試験の受験は5回まで/12か月</td>
+        </tr>
+        <tr>
+          <td><strong>オンライン環境</strong></td>
+          <td>Webカメラ・マイク・安定したインターネット回線が必須。部屋は個室で静かな環境が必要</td>
+        </tr>
+        <tr>
+          <td><strong>資格更新</strong></td>
+          <td>有効期間は3年。期限前に再受験して更新が必要。期限切れ前に通知が届く</td>
+        </tr>
+        <tr>
+          <td><strong>合格証明</strong></td>
+          <td>合格後、Credly（デジタルバッジ）と Google の認定証明書が発行される</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <p>情報は 2025〜2026 年時点のものです。試験内容は変更されることがあるため、受験前に <strong>cloud.google.com/learn/certification</strong> の公式情報を必ず確認してください。</p>
+</footer>
+
+</body>
+</html>
